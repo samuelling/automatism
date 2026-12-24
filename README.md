@@ -1,4 +1,4 @@
-# .automatism
+# Automatism
 
 An automatic drawing machine, in the surrealists' sense. Claude works the controls of a virtual ink brush and never sees the sheet.
 
