@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Motor babble</title>
-<meta name="claude:search" content="An automatism art generator: an automatic drawing machine in which Claude works the controls of a virtual ink brush without ever seeing the sheet. Eight motorised faders fly by themselves while the brush paints, bleeds, drips and spatters on paper ringed by the alphabet. Hold a fader or touch the paper to interfere, ask for a new drawing live, and save the print. Resembles surrealist automatic drawing, a talking board and a mixing desk.">
+<title>.automatism</title>
+<meta name="claude:search" content="An automatism art generator: an automatic drawing machine in which Claude works the controls of a virtual ink brush without ever seeing the sheet. Eight motorised faders fly by themselves while the brush paints, bleeds, drips and spatters on paper ringed by the alphabet. Hold a fader or touch the paper to interfere, ask for a new drawing live, save the print, or press what? for the idea behind it. Resembles surrealist automatic drawing, a talking board and a mixing desk.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="An automatic drawing machine. Claude works the controls of a virtual ink brush with its eyes shut, and you can get in the way.">
 <link rel="canonical" href="https://linglab.org/automatism/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232f5fc0'/%3E%3Cpath d='M12 45c9-31 23-33 21-15S17 44 25 31s25-14 20 1c-2 7 1 11 8 9' fill='none' stroke='%23f3ede2' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
-<meta property="og:type" content="website"><meta property="og:url" content="https://linglab.org/automatism/"><meta property="og:title" content="Motor babble">
+<meta property="og:type" content="website"><meta property="og:url" content="https://linglab.org/automatism/"><meta property="og:title" content=".automatism">
 <meta property="og:description" content="An automatic drawing machine. Claude works the brush with its eyes shut."><meta property="og:image" content="https://linglab.org/automatism/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
@@ -36,7 +36,11 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 <style>
 #room{background:var(--room);color:var(--on);display:flex;flex-direction:column;transition:background 1.1s,color .6s}
 #bar{display:flex;align-items:center;gap:8px;padding:10px 16px 0;min-height:42px;--claude-color:var(--on);--claude-background:transparent;--claude-height:34px;--claude-font-family:var(--label)}
-h1{font-size:29px;flex:1;white-space:nowrap}
+h1{font-size:29px;white-space:nowrap}
+#whatb{position:relative;margin:3px auto 0 4px;height:32px;padding:0 13px 3px;border:1.5px solid currentColor;border-radius:16px;background:none;color:var(--on);font:italic 400 19px/1 var(--hand);white-space:nowrap}
+#whatb::after{content:"";position:absolute;inset:-7px -5px}
+#whatb[aria-expanded=true]{background:var(--on);color:var(--room)}
+@media(hover:hover){#whatb:hover{background:var(--on);color:var(--room)}}
 #sub{font-size:15px;line-height:1.25;opacity:.88;padding:0 16px}
 #stage{flex:1;min-height:0;display:grid;place-items:center;padding:8px 0 6px}
 #board{position:relative}
@@ -45,10 +49,10 @@ h1{font-size:29px;flex:1;white-space:nowrap}
 #rim span{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;display:grid;place-items:center;font:400 15px/1 var(--hand);opacity:.62;transition:transform .5s,opacity .5s;user-select:none}
 #rim span.lit{opacity:1;transform:scale(1.9);transition-duration:.08s}
 #none{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#161210;background:#efebe0}
-@media(max-height:680px) and (max-width:899px){#sub{display:none}h1{font-size:25px}#bar{min-height:34px;padding-top:6px}#stage{padding:4px 0}}
+@media(max-height:680px) and (max-width:899px){#sub{display:none}h1{font-size:25px}#whatb{height:27px;font-size:17px;margin-top:2px}#bar{min-height:34px;padding-top:6px}#stage{padding:7px 0 4px}}
 </style>
 <div id="room">
-  <claude-header id="bar"><h1>Motor babble</h1></claude-header>
+  <claude-header id="bar"><h1>.automatism</h1><button id="whatb" type="button" aria-expanded="false" aria-controls="what">what?</button></claude-header>
   <p id="sub">Claude draws, eyes shut. Hold a fader or touch the paper.</p>
   <div id="stage"><div id="board">
     <canvas id="sheet" role="img" aria-label="A sheet of paper being drawn on by a brush that moves itself"></canvas>
@@ -128,9 +132,10 @@ h1{font-size:29px;flex:1;white-space:nowrap}
 </form></section>
 
 <style>
-#work{top:0}
-#work .in{max-width:720px;margin:auto}
-#work header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#work,#what{top:0;padding-top:0}
+#work .in,#what .in{max-width:720px;margin:auto}
+.panel header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0 10px;background:var(--line)}
+.panel header button{background:var(--line)}
 #book{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px;margin-top:12px}
 #book button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font:italic 400 19px/1.15 var(--hand);padding:9px 12px;min-height:52px}
 .dots{display:flex;flex:none}.dots i{width:16px;height:16px;border-radius:50%;margin-left:-4px;border:1px solid #16121040;box-shadow:0 0 0 1.5px var(--line)}
@@ -166,13 +171,45 @@ h1{font-size:29px;flex:1;white-space:nowrap}
   <p>This is all Claude controls. Each line is a length in tenths of a second, then speed, bend, press, width, water, shake, flick and ink from 0 to 99, then a murmur. Bend 50 is straight. Change it, or write your own, and draw it.</p>
   <textarea id="score" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Score"></textarea>
   <div class="row"><button id="drawit" class="go" type="button">Draw this score</button><button id="copyit" type="button">Copy</button></div>
+</div></section>
 
-  <h3>How it works</h3>
-  <p>No number in the score is a position. The hand is open loop: like signing your name with your eyes shut, it sends out movement and never hears back about where the line went.</p>
-  <p>The murmurs steer. The alphabet sits round the sheet like a talking board, and each murmur pulls the arm toward the first letter of its last word. The sound matters too: spiky words (k, t, i) throw corners and round ones (b, m, o) curl, which is the bouba–kiki effect put to work.</p>
-  <p>The body is borrowed from yours. Every fader starts and stops with the minimum-jerk profile of a human reach, the brush slows in the bends by the two-thirds power law, and the shake runs at about ten cycles a second.</p>
-  <p>Red is you. A fader you hold wins over Claude, and the outline shows where Claude wanted it. The red one at the end is the leash, a gain on what Claude does: pull it down for a timid hand, push it past the mark for an exaggerated one.</p>
-  <p>Ink mixes the way paint does, by what it absorbs and scatters, so blue over yellow turns green instead of grey. Puddles dry from the rim, like a coffee ring.</p>
+<style>
+#what .lead{font:400 25px/1.2 var(--hand);margin-top:6px;text-wrap:balance}
+#what h3{font-style:italic;margin:26px 0 0}
+#what p{margin-top:6px}
+#what figure{display:flex;align-items:center;gap:18px;margin:16px 0 0}
+#what figure div{flex:none;text-align:center;font:italic 400 18px/1 var(--hand)}
+#what svg{display:block;width:78px;height:78px;margin-bottom:5px;fill:var(--soot)}
+#what figcaption{font-size:15px;line-height:1.35;color:#5d544c}
+.cap{display:inline-block;width:24px;height:14px;margin:0 1px 0 3px;border-radius:3px;vertical-align:-1px;background:linear-gradient(#fffdf8 0 43%,#161210 43% 57%,#e2d9c9 57%);box-shadow:0 0 0 1px #16121066}
+.cap.red{background:linear-gradient(var(--you) 0 43%,#161210 43% 57%,#d93a20 57%)}
+</style>
+<section id="what" class="panel" role="dialog" aria-labelledby="whath" hidden><div class="in">
+  <header><h2 id="whath">what?</h2><button id="whatx" type="button">Close</button></header>
+  <p class="lead">A machine for drawing without deciding what to draw.</p>
+  <p>In the 1920s the surrealists tried to draw with the planning switched off. André Masson let his pen wander until something turned up. They called it automatism. Here the hand belongs to Claude, an AI.</p>
+
+  <h3>what’s moving?</h3>
+  <p>Claude works eight faders, and the brush goes wherever they add up to. None of them is a position, and Claude never sees the sheet. It’s like signing your name with your eyes shut: the movement goes out, and nothing comes back about where the line went.</p>
+
+  <h3>what’s it muttering?</h3>
+  <p>The words steer. The alphabet sits round the sheet like a talking board, and each murmur pulls the arm toward the first letter of its last word. The sound counts too. Spiky words (k,&nbsp;t,&nbsp;i) throw corners, and round ones (b,&nbsp;m,&nbsp;o) curl.</p>
+  <figure>
+    <div><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3l8 30 27-19-14 29 27 6-28 10 18 26-31-15-5 28-11-28-27 18 16-29-28-7 28-11L14 14l28 18z"/></svg>kiki</div>
+    <div><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M47 9c17-7 32 5 28 21 17-2 25 17 13 28-4 4-8 5-12 4 5 17-10 30-25 22-3-2-5-4-6-6-8 12-27 9-30-6-1-6 1-11 5-14C4 58 0 40 12 32c6-4 12-3 16 0-2-10 6-19 19-23z"/></svg>bouba</div>
+    <figcaption>Asked which of two shapes like these is kiki and which is bouba, most people pick the same way round.</figcaption>
+  </figure>
+
+  <h3>who planned it?</h3>
+  <p>Nobody. The first eight drawings come from controls Claude wrote in one pass each, before any had been drawn, and not a line has been changed since. After those it sleepwalks: old gestures strung together by habit, with nobody awake.</p>
+  <p id="whatlive" hidden><b>Unleash</b> asks Claude for a new one, and the brush follows each line as it’s written.</p>
+
+  <h3>can I get in the way?</h3>
+  <p>Yes. Hold a fader and it wins over Claude. Touch the paper and the arm leans toward your finger. <i class="cap"></i>&nbsp;White is Claude and <i class="cap red"></i>&nbsp;red is you. The red fader at the end is the leash: down for a timid hand, up past the mark for an exaggerated one.</p>
+  <p><b>Save</b> keeps a print with the control traces along the bottom, like an EEG strip. The sliders button opens the workshop, where you can change the ink and paper or rewrite the controls.</p>
+
+  <h3>why does it look like ink?</h3>
+  <p>It’s simulated as water and pigment. Colours mix by what they absorb and scatter, so blue over yellow turns green, and puddles dry from the rim like a coffee ring. The hand is modelled on yours: each fader starts and stops the way a reach does, the brush slows in the bends by the two-thirds power law, and the shake runs at about ten cycles a second.</p>
 </div></section>
 
 <canvas id="ghost" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20"></canvas>

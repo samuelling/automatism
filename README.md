@@ -1,6 +1,6 @@
-# Automatism
+# .automatism
 
-An automatic drawing machine, in the surrealists' sense. Claude works the controls of a virtual ink brush and never sees the sheet. The page is called *Motor babble*.
+An automatic drawing machine, in the surrealists' sense. Claude works the controls of a virtual ink brush and never sees the sheet.
 
 **Live:** https://linglab.org/automatism/
 

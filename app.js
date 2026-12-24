@@ -15,14 +15,14 @@ if (!sheet) { $('none').hidden = false; ghost.hidden = true; }
 const hand = sheet && new MB.Hand(sheet);
 
 let cur = null, mode = 'wait', rec = [], words = [], recAt = 0, wet = 0, dirty = true, hurry = 3.6, away = 1, hover = 0, note = '', book = 0, endlessAt = 0, simW = 0, slow = 0, coarse = false, pen = 0;
-let B = { x: 0, y: 0, w: 300 }, dpr = 1, mass = { x: 0, y: 0, vx: 0, vy: 0 };
+let wide = false, B = { x: 0, y: 0, w: 300 }, dpr = 1, mass = { x: 0, y: 0, vx: 0, vy: 0 };
 
 /* ---------- layout ---------- */
 const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 $('rim').innerHTML = letters.map(l => `<span>${l}</span>`).join(''); const rim = [...$('rim').children];
 const grain = out => coarse ? 640 : Math.max(720, Math.min(960, Math.round(out / 40) * 40));   // pixels across the painting itself
 function layout() {
-  const st = $('stage'), wide = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)').matches, pad = wide ? 38 : 25;
+  const st = $('stage'); wide = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)').matches; const pad = wide ? 38 : 25;
   const s = Math.max(120, Math.floor(Math.min(st.clientWidth - 2 * pad, (st.clientHeight - 2 * pad + 8) / 1.25)));
   board.style.width = s + 'px'; board.style.height = s * 1.25 + 'px'; dpr = Math.min(3, window.devicePixelRatio || 1);
   const off = -(wide ? 18 : 14) / s; rim.forEach((el, i) => { const p = MB.rim(letters[i], off); el.style.left = p.x * 100 + '%'; el.style.top = p.y / 1.25 * 100 + '%'; });
@@ -248,7 +248,7 @@ async function goLive(word) {
     if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(e && e.code)) { sample = null; $('unleash').disabled = true; }
   } finally { if (ctl === me) { ctl = null; hand.close(); $('unleash').textContent = 'Unleash'; if (!got) { mode = 'idle'; } } }
 }
-(async () => { try { sample = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch { sample = null; } if (sample && sheet) $('unleash').disabled = false; else { $('unleash').hidden = true; $('next').classList.add('main'); } })();
+(async () => { try { sample = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch { sample = null; } if (sample && sheet) { $('unleash').disabled = false; $('whatlive').hidden = false; } else { $('unleash').hidden = true; $('next').classList.add('main'); } })();
 $('unleash').onclick = () => { if (ctl) return stopLive(); open_($('ask')); (matchMedia('(pointer:coarse)').matches ? $('askf').querySelector('.go') : $('word')).focus({ preventScroll: true }); };
 $('askx').onclick = () => close_($('ask'));
 $('askf').onsubmit = e => { e.preventDefault(); const w = $('word').value.replace(/["\n\r]/g, ' ').trim(); close_($('ask')); goLive(w); };
@@ -266,7 +266,7 @@ async function makePrint() {
 $('save').onclick = async () => {
   if (!cur || !sheet || mode === 'swap') return; const btn = $('save'); btn.disabled = true;
   try {
-    const c = await makePrint(), blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .94)), name = `motor-babble-${(cur.title || 'print').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)}.jpg`;
+    const c = await makePrint(), blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .94)), name = `automatism-${(cur.title || 'print').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)}.jpg`;
     const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
     if (dl) { try { await dl.save({ filename: name, data: blob }); } catch (e) { if (e.code !== 'declined') showPrint(blob); } }
     else if (!window.claude) await keep(blob, name); else showPrint(blob);
@@ -283,9 +283,11 @@ function showPrint(blob) { const p = document.createElement('section'); p.classN
 let back = null, pot = 0;
 function open_(el) { back = document.activeElement; el.hidden = false; }
 function close_(el) { el.hidden = true; if (back && back.focus) back.focus({ preventScroll: true }); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') for (const p of [$('ask'), $('work')]) if (!p.hidden) close_(p); });
-$('shop').onclick = () => { $('score').value = cur ? cur.lines.join('\n') : ''; open_($('work')); $('work').scrollTop = 0; $('shop').setAttribute('aria-expanded', true); $('workx').focus({ preventScroll: true }); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('ask').hidden) close_($('ask')); for (const [p, x] of [['work', 'workx'], ['what', 'whatx']]) if (!$(p).hidden) $(x).click(); } });
+$('shop').onclick = () => { if (!$('what').hidden) $('whatx').click(); $('score').value = cur ? cur.lines.join('\n') : ''; open_($('work')); $('work').scrollTop = 0; $('shop').setAttribute('aria-expanded', true); $('workx').focus({ preventScroll: true }); };
 $('workx').onclick = () => { close_($('work')); $('shop').setAttribute('aria-expanded', false); };
+$('whatb').onclick = () => { if (!$('what').hidden) return $('whatx').click(); if (!$('work').hidden) $('workx').click(); open_($('what')); $('what').scrollTop = 0; $('whatb').setAttribute('aria-expanded', true); $('whatx').focus({ preventScroll: true }); };
+$('whatx').onclick = () => { close_($('what')); $('whatb').setAttribute('aria-expanded', false); };
 const dots = inks => `<span class="dots">${inks.map(n => `<i style="background:rgb(${MB.swatch(n, 1.5)})"></i>`).join('')}</span>`;
 $('book').innerHTML = MB.SITTINGS.map((s, i) => `<button type="button" data-i="${i}"><span>${s.title}</span>${dots(s.inks)}</button>`).join('');
 $('book').onclick = e => { const b = e.target.closest('button'); if (!b) return; stopLive(); book = +b.dataset.i; $('workx').click(); start(fromBook(book)); };
@@ -310,7 +312,9 @@ $('copyit').onclick = async () => { try { await navigator.clipboard.writeText($(
 let last = 0, acc = 0;
 function log() { if (hand.time < recAt) return; recAt = hand.time + 1 / 30; let h = 0; for (let i = 0; i < 8; i++) if (hand.holds[i] !== null) h |= 1 << i; rec.push({ t: hand.time, c: Float32Array.from(hand.out), h }); }
 function frame(t) {
-  requestAnimationFrame(frame); const real = (t - last) / 1000; last = t; if (!cur || !(real > 0)) return; const dt = Math.min(.05, real); let k = 0;
+  requestAnimationFrame(frame); const real = (t - last) / 1000; last = t; if (!cur || !(real > 0)) return;
+  if (!wide && !($('work').hidden && $('what').hidden)) { if (au) au.g.gain.setTargetAtTime(0, au.ctx.currentTime, .02); return; }   // on a phone a panel covers the sheet, so the hand waits
+  const dt = Math.min(.05, real); let k = 0;
   const idle = mode === 'draw' && cur.open && !cur.gestures.length;
   if (idle) { if (note.startsWith('going under')) note = 'going under' + '.'.repeat(1 + Math.floor(t / 450) % 3); }
   else if (mode === 'draw') {
